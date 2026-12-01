@@ -124,13 +124,13 @@ def get_input_file_name(year, day):
     return 'cache/{}-{}.in'.format(year, day)
 
 
-def fetch(year, day, log, force=False, wait_until_date=-1):
+def fetch_input(year, day, force=False):
     filename = get_input_file_name(year, day)
     mkdirs('cache')
     exists = os.path.isfile(filename)
+    wait_until_date = get_wait_until(year, day)
     if not exists or force:
-        if wait_until_date != -1:
-            wait_until(wait_until_date)
+        wait_until(wait_until_date)
 
         out = dl(filename, day, year)
         if out != 0:
@@ -150,7 +150,7 @@ def get_samples(FILE):
         samples.append((name, inp))
     return samples
 
-def get_target(YEAR, DAY):
+def get_wait_until(YEAR, DAY):
     target = datetime(YEAR, 12, DAY, 5, tzinfo=timezone.utc).astimezone()
     return target + timedelta(milliseconds=200)
 
@@ -242,10 +242,9 @@ def print_and_copy(part, res, copy):
     print(f'part_{part}: "{res}" {copy_msg}')
 
 def run(YEAR, DAY, p1_fn, p2_fn, options, FILE):
-    target = get_target(YEAR, DAY)
     fmt_str = '%(asctime)-15s %(filename)8s:%(lineno)-3d %(message)s'
     log.basicConfig(level=log.DEBUG, format=fmt_str)
-    input_data = fetch(YEAR, DAY, log, wait_until_date=target, force=options.force_fetch)
+    input_data = fetch_input(YEAR, DAY, force=options.force_fetch)
     if FILE != None:
         writeInputToFolder(FILE, input_data)
     if options.print_info():
